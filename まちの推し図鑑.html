@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>まちの推し図鑑 - 島根県浜田市版</title>
+    <!-- Tailwind CSS for mobile-friendly UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#fdf4f0', 500: '#e05638', 600: '#c84325' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors duration-300 min-h-screen flex justify-center">
+
+    <!-- Smartphone App Container Wrapper -->
+    <div class="w-full max-w-md bg-white dark:bg-gray-800 shadow-2xl min-h-screen flex flex-col relative overflow-hidden pb-16">
+        
+        <!-- Header with Weather Widget -->
+        <header class="bg-brand-500 text-white p-4 sticky top-0 z-20 shadow-md">
+            <div class="flex justify-between items-center mb-2">
+                <div>
+                    <h1 class="text-lg font-bold tracking-wider">🌟 まちの推し図鑑 <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">浜田版</span></h1>
+                    <p class="text-[11px] text-brand-50 opacity-90">島根県浜田市 地域創生アプリ</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- Weather Widget -->
+                    <div id="weather-widget" class="bg-brand-600/80 px-2.5 py-1 rounded-lg text-right text-xs shadow-inner">
+                        <div class="font-bold flex items-center gap-1"><span>☀️</span> <span id="weather-temp">26°C</span></div>
+                        <div class="text-[9px] opacity-80">浜田市</div>
+                    </div>
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-brand-600 hover:bg-brand-700 transition text-xs" title="ダークモード切替">
+                        🌙/☀️
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Main Tabs Navigation -->
+            <nav class="grid grid-cols-4 gap-1 pt-2 border-t border-brand-600">
+                <button onclick="switchTab('spots')" id="nav-spots" class="tab-btn py-1.5 text-center text-xs font-bold rounded-lg bg-white text-brand-600 shadow-sm transition">スポット</button>
+                <button onclick="switchTab('daily')" id="nav-daily" class="tab-btn py-1.5 text-center text-xs font-semibold rounded-lg text-white hover:bg-brand-600/50 transition">日常</button>
+                <button onclick="switchTab('events')" id="nav-events" class="tab-btn py-1.5 text-center text-xs font-semibold rounded-lg text-white hover:bg-brand-600/50 transition">イベント</button>
+                <button onclick="switchTab('notices')" id="nav-notices" class="tab-btn py-1.5 text-center text-xs font-semibold rounded-lg text-white hover:bg-brand-600/50 transition">お知らせ</button>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 overflow-y-auto">
+
+            <!-- TAB 1: SPOTS (スポット投稿機能) -->
+            <section id="tab-content-spots" class="tab-section space-y-4">
+                <!-- Search & Filters -->
+                <div class="space-y-2">
+                    <div class="relative">
+                        <input type="text" id="search-input-spots" placeholder="浜田市内のスポットを検索..." oninput="renderSpots()"
+                            class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <span class="absolute left-3 top-2.5 text-gray-400 text-xs">🔍</span>
+                    </div>
+                    <div class="flex gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar" id="category-filters-spots">
+                        <button onclick="setSpotCategory('すべて')" class="s-cat-btn px-2.5 py-1 rounded-full bg-brand-500 text-white font-medium whitespace-nowrap text-[11px]">すべて</button>
+                        <button onclick="setSpotCategory('グルメ')" class="s-cat-btn px-2.5 py-1 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap text-[11px]">🍴 グルメ</button>
+                        <button onclick="setSpotCategory('自然')" class="s-cat-btn px-2.5 py-1 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap text-[11px]">🌲 自然</button>
+                        <button onclick="setSpotCategory('文化・歴史')" class="s-cat-btn px-2.5 py-1 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap text-[11px]">🏯 文化・歴史</button>
+                        <button onclick="setSpotCategory('☀️ 晴れの日の絶景')" class="s-cat-btn px-2.5 py-1 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap text-[11px]">☀️ 晴れ絶景</button>
+                        <button onclick="setSpotCategory('🌧️ 雨の日も安心')" class="s-cat-btn px-2.5 py-1 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap text-[11px]">🌧️ 雨の日安心</button>
+                    </div>
+                </div>
+                <div id="spots-container" class="space-y-3"></div>
+            </section>
+
+            <!-- TAB 2: DAILY (日常投稿機能 - 裏路地・猫ちゃんなど) -->
+            <section id="tab-content-daily" class="tab-section space-y-4 hidden">
+                <div class="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 p-3 rounded-xl text-xs text-orange-800 dark:text-orange-200">
+                    🐾 <b>日常のひとコマ・裏路地スナップ</b><br>ご近所の猫ちゃんや見つけた裏路地の魅力、日常の小さな感動をシェアしよう！
+                </div>
+                <div id="daily-container" class="space-y-3"></div>
+            </section>
+
+            <!-- TAB 3: EVENTS (イベント投稿機能 & 口コミ) -->
+            <section id="tab-content-events" class="tab-section space-y-4 hidden">
+                <div class="bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800 p-3 rounded-xl text-xs text-brand-800 dark:text-brand-200">
+                    🏮 <b>浜田の地域イベント＆体験口コミ</b><br>「浜っ子春祭り」や石見神楽公演などのイベント情報、参加した感想を投稿しよう！
+                </div>
+                <div id="events-container" class="space-y-3"></div>
+            </section>
+
+            <!-- TAB 4: NOTICES (お知らせ & まちづくりセンター予定) -->
+            <section id="tab-content-notices" class="tab-section space-y-4 hidden">
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-3 rounded-xl text-xs text-blue-800 dark:text-blue-200">
+                    🏛️ <b>各地域まちづくりセンター 予定表案内</b><br>今福・今市・白砂をはじめ、各地域の行事予定やWeb情報を確認できます。
+                </div>
+                
+                <!-- Machisen Links Card (Expanded with all major centers) -->
+                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-3 shadow-sm space-y-2">
+                    <h3 class="font-bold text-xs text-brand-500 uppercase">📍 各地区まちづくりセンター公式予定一覧</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <a href="https://www.city.hamada.shimane.jp/www/section/1616658167432/index.html" target="_blank" class="p-2 rounded-lg bg-gray-50 dark:bg-gray-700 font-semibold hover:bg-brand-50 transition flex items-center justify-between">
+                            <span>🏠 今福まちセン</span> <span>↗</span>
+                        </a>
+                        <a href="https://wadachiku.com/?page_id=68" target="_blank" class="p-2 rounded-lg bg-gray-50 dark:bg-gray-700 font-semibold hover:bg-brand-50 transition flex items-center justify-between">
+                            <span>🏠 今市まちセン</span> <span>↗</span>
+                        </a>
+                        <a href="https://www.city.hamada.shimane.jp/www/section/1616658167432/index.html" target="_blank" class="p-2 rounded-lg bg-gray-50 dark:bg-gray-700 font-semibold hover:bg-brand-50 transition flex items-center justify-between">
+                            <span>🏠 白砂まちセン</span> <span>↗</span>
+                        </a>
+                        <a href="https://www.city.hamada.shimane.jp/www/section/1616658167432/index.html" target="_blank" class="p-2 rounded-lg bg-gray-50 dark:bg-gray-700 font-semibold hover:bg-brand-50 transition flex items-center justify-between">
+                            <span>🏠 浜田まちセン</span> <span>↗</span>
+                        </a>
+                        <a href="https://www.city.hamada.shimane.jp/www/section/1616658167432/index.html" target="_blank" class="p-2 rounded-lg bg-gray-50 dark:bg-gray-700 font-semibold hover:bg-brand-50 transition flex items-center justify-between">
+                            <span>🏠 石見まちセン</span> <span>↗</span>
+                        </a>
+                        <a href="https://www.city.hamada.shimane.jp/www/section/1616658167432/index.html" target="_blank" class="p-2 rounded-lg bg-gray-50 dark:bg-gray-700 font-semibold hover:bg-brand-50 transition flex items-center justify-between">
+                            <span>🏠 国府まちセン</span> <span>↗</span>
+                        </a>
+                        <a href="https://www.city.hamada.shimane.jp/www/section/1616658167432/index.html" target="_blank" class="p-2 rounded-lg bg-gray-50 dark:bg-gray-700 font-semibold hover:bg-brand-50 transition flex items-center justify-between">
+                            <span>🏠 長浜まちセン</span> <span>↗</span>
+                        </a>
+                        <a href="https://www.city.hamada.shimane.jp/www/section/1616658167432/index.html" target="_blank" class="p-2 rounded-lg bg-gray-50 dark:bg-gray-700 font-semibold hover:bg-brand-50 transition flex items-center justify-between">
+                            <span>🏛️ 市公式HP一覧</span> <span>↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div id="notices-container" class="space-y-3"></div>
+            </section>
+
+        </main>
+
+        <!-- Floating Action Button for Posting -->
+        <button onclick="openModal()" class="absolute bottom-6 right-6 bg-brand-500 hover:bg-brand-600 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-2xl transition transform hover:scale-105 z-30" title="投稿する">
+            ➕
+        </button>
+
+        <!-- Universal Post Modal -->
+        <div id="post-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-gray-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl animate-fade-in max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 id="modal-title" class="font-bold text-base text-brand-500">✨ 新規投稿</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+                </div>
+                <form id="post-form" onsubmit="handlePost(event)" class="space-y-3 text-xs">
+                    <!-- Profile -->
+                    <div class="bg-gray-50 dark:bg-gray-700/50 p-2.5 rounded-xl border border-gray-100 dark:border-gray-700 space-y-2">
+                        <div class="font-bold text-brand-500">👤 投稿者プロフィール</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] mb-0.5">属性</label>
+                                <select id="input-usertype" class="w-full p-1.5 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700">
+                                    <option value="地元住民">🏠 地元住民</option>
+                                    <option value="観光客">🎒 観光客</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] mb-0.5">年代</label>
+                                <select id="input-generation" class="w-full p-1.5 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700">
+                                    <option value="10代">10代</option>
+                                    <option value="20代" selected>20代</option>
+                                    <option value="30代">30代</option>
+                                    <option value="40代">40代</option>
+                                    <option value="50代">50代</option>
+                                    <option value="60代以上">60代以上</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold mb-1" id="label-title-text">タイトル・スポット名</label>
+                        <input type="text" id="input-name" required placeholder="例：今福の裏路地で見かけた猫ちゃん" class="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+                    </div>
+
+                    <div id="category-field-wrapper">
+                        <label class="block font-semibold mb-1">カテゴリー</label>
+                        <select id="input-category" class="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+                            <option value="グルメ">🍴 グルメ</option>
+                            <option value="自然">🌲 自然</option>
+                            <option value="文化・歴史">🏯 文化・歴史</option>
+                            <option value="☀️ 晴れの日の絶景">☀️ 晴れの日の絶景</option>
+                            <option value="🌧️ 雨の日も安心">🌧️ 雨の日も安心</option>
+                        </select>
+                    </div>
+
+                    <!-- New: 賑やか度 & ペット同伴可否 Inputs -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold mb-1">🎉 にぎやか度</label>
+                            <select id="input-busyness" class="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+                                <option value="1">⭐ 落ち着いた雰囲気</option>
+                                <option value="3" selected>⭐⭐⭐ ほどよい賑わい</option>
+                                <option value="5">⭐⭐⭐⭐⭐ 大賑わい・活気抜群</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">🐾 ペット同伴</label>
+                            <select id="input-pet" class="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+                                <option value="可">🐾 同伴OK</option>
+                                <option value="不可" selected>🚫 不可・未確認</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="rating-field-wrapper">
+                        <label class="block font-semibold mb-1">評価 ★</label>
+                        <select id="input-rating" class="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+                            <option value="5">⭐⭐⭐⭐⭐ (5 - 最高)</option>
+                            <option value="4">⭐⭐⭐⭐ (4 - 良い)</option>
+                            <option value="3">⭐⭐⭐ (3 - 普通)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold mb-1">詳細・内容</label>
+                        <textarea id="input-desc" required rows="2" placeholder="詳しく教えてください..." class="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold mb-1">写真画像</label>
+                        <input type="file" id="input-image" accept="image/*" onchange="previewImage(event)" class="w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-brand-50 file:text-brand-600">
+                        <div id="image-preview-container" class="mt-2 hidden">
+                            <img id="image-preview" class="w-full h-24 object-cover rounded-lg">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="flex-1 bg-gray-200 dark:bg-gray-700 py-2 rounded-lg">キャンセル</button>
+                        <button type="submit" class="flex-1 bg-brand-500 text-white py-2 rounded-lg">投稿する</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Application JavaScript -->
+    <script>
+        const initialData = {
+            spots: [
+                { id: 1, name: "石見畳ヶ浦", category: "☀️ 晴れの日の絶景", rating: 5, busyness: 4, pet: "可", userType: "地元住民", generation: "20代", desc: "島根県浜田市国府町。干潮時に現れる畳状の岩畳。ペット連れの散歩にも最適！", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80", likes: 38, comments: [{user: "地元民A", userType: "地元住民", text: "最高ですね！犬も大喜びでした", photo: ""}] },
+                { id: 2, name: "浜田漁港の新鮮市場", category: "グルメ", rating: 5, busyness: 5, pet: "不可", userType: "地元住民", generation: "50代", desc: "浜田市原井町。どんちっち三魚が最高に美味しい。活気があふれています。", image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80", likes: 25, comments: [] }
+            ],
+            daily: [
+                { id: 101, name: "今福の裏路地で見つけた看板猫", category: "日常スナップ", busyness: 1, pet: "可", userType: "地元住民", generation: "30代", desc: "今福町の小さな裏路地を散歩していたら、人懐っこい猫ちゃんに出会いました。", image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80", likes: 19, comments: [{user: "白砂住民", userType: "地元住民", text: "うちの近所でもよく見かける子です！", photo: ""}] },
+                { id: 102, name: "白砂海岸の朝散歩", category: "日常スナップ", busyness: 2, pet: "可", userType: "地元住民", generation: "60代以上", desc: "朝の爽やかな空気の中、白砂の海岸線をウォーキング。ペットとお散歩中の人が多いです。", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80", likes: 14, comments: [] }
+            ],
+            events: [
+                { id: 201, name: "浜っ子春祭り・石見神楽共演大会", category: "地域イベント", rating: 5, busyness: 5, pet: "不可", userType: "地元住民", generation: "40代", desc: "市内で開催された浜っ子春祭り！子供神楽の熱気がすごく、屋台も大賑わいでした。", image: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=600&q=80", likes: 45, comments: [{user: "観光客T", userType: "観光客", text: "神楽の舞に鳥肌が立ちました！", photo: ""}] }
+            ],
+            notices: [
+                { id: 301, name: "【お知らせ】各まちづくりセンター 7月行事予定更新", category: "行政・まちセン", busyness: 3, pet: "不可", userType: "地元住民", generation: "自治会", desc: "今福・今市・白砂・浜田などの各まちづくりセンターの今月の活動予定が更新されました。詳細は上のリンクからご確認ください。", image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80", likes: 12, comments: [] }
+            ]
+        };
+
+        let appData = JSON.parse(localStorage.getItem('hamada_app_data_v2')) || initialData;
+        let activeTab = 'spots';
+        let currentSpotCategory = 'すべて';
+        let temporaryBase64Image = '';
+        let temporaryCommentImage = '';
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-content-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn py-1.5 text-center text-xs font-semibold rounded-lg text-white hover:bg-brand-600/50 transition";
+            });
+            document.getElementById(`nav-${tab}`).className = "tab-btn py-1.5 text-center text-xs font-bold rounded-lg bg-white text-brand-600 shadow-sm transition";
+
+            renderActiveTab();
+        }
+
+        function renderActiveTab() {
+            if(activeTab === 'spots') renderSpots();
+            if(activeTab === 'daily') renderDaily();
+            if(activeTab === 'events') renderEvents();
+            if(activeTab === 'notices') renderNotices();
+        }
+
+        function openModal() {
+            const titles = { spots: '✨ スポット投稿', daily: '🐾 日常・裏路地投稿', events: '🏮 イベント・口コミ投稿', notices: '📢 お知らせ投稿' };
+            document.getElementById('modal-title').textContent = titles[activeTab];
+            
+            const catWrapper = document.getElementById('category-field-wrapper');
+            const ratingWrapper = document.getElementById('rating-field-wrapper');
+            const catSelect = document.getElementById('input-category');
+
+            if(activeTab === 'spots') {
+                catWrapper.style.display = 'block';
+                ratingWrapper.style.display = 'block';
+                catSelect.innerHTML = `
+                    <option value="グルメ">🍴 グルメ</option>
+                    <option value="自然">🌲 自然</option>
+                    <option value="文化・歴史">🏯 文化・歴史</option>
+                    <option value="☀️ 晴れの日の絶景">☀️ 晴れの日の絶景</option>
+                    <option value="🌧️ 雨の日も安心">🌧️ 雨の日も安心</option>
+                `;
+            } else if(activeTab === 'daily') {
+                catWrapper.style.display = 'block';
+                ratingWrapper.style.display = 'none';
+                catSelect.innerHTML = `<option value="日常スナップ">🐾 日常スナップ・裏路地</option>`;
+            } else if(activeTab === 'events') {
+                catWrapper.style.display = 'block';
+                ratingWrapper.style.display = 'none';
+                catSelect.innerHTML = `<option value="地域イベント">🏮 地域イベント・お祭り</option>`;
+            } else {
+                catWrapper.style.display = 'none';
+                ratingWrapper.style.display = 'none';
+            }
+
+            document.getElementById('post-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('post-modal').classList.add('hidden');
+            document.getElementById('post-form').reset();
+            document.getElementById('image-preview-container').classList.add('hidden');
+            temporaryBase64Image = '';
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    temporaryBase64Image = e.target.result;
+                    document.getElementById('image-preview').src = temporaryBase64Image;
+                    document.getElementById('image-preview-container').classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function previewCommentImage(event, id) {
+            const file = event.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    temporaryCommentImage = e.target.result;
+                    document.getElementById(`comment-img-preview-${id}`).src = temporaryCommentImage;
+                    document.getElementById(`comment-img-preview-${id}`).classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function setSpotCategory(cat) {
+            currentSpotCategory = cat;
+            document.querySelectorAll('.s-cat-btn').forEach(btn => {
+                if(btn.textContent.includes(cat)) {
+                    btn.className = "s-cat-btn px-2.5 py-1 rounded-full bg-brand-500 text-white font-medium whitespace-nowrap text-[11px]";
+                } else {
+                    btn.className = "s-cat-btn px-2.5 py-1 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap text-[11px]";
+                }
+            });
+            renderSpots();
+        }
+
+        function handlePost(e) {
+            e.preventDefault();
+            const userType = document.getElementById('input-usertype').value;
+            const generation = document.getElementById('input-generation').value;
+            const name = document.getElementById('input-name').value;
+            const desc = document.getElementById('input-desc').value;
+            const category = document.getElementById('input-category').value || '一般';
+            const rating = parseInt(document.getElementById('input-rating').value) || 5;
+            const busyness = parseInt(document.getElementById('input-busyness').value) || 3;
+            const pet = document.getElementById('input-pet').value;
+
+            const newItem = {
+                id: Date.now(),
+                name,
+                category,
+                userType,
+                generation,
+                desc,
+                rating,
+                busyness,
+                pet,
+                image: temporaryBase64Image || 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=600&q=80',
+                likes: 0,
+                comments: []
+            };
+
+            if(activeTab === 'spots') appData.spots.unshift(newItem);
+            else if(activeTab === 'daily') appData.daily.unshift(newItem);
+            else if(activeTab === 'events') appData.events.unshift(newItem);
+            else if(activeTab === 'notices') appData.notices.unshift(newItem);
+
+            saveAndRender();
+            closeModal();
+            alert("✨ 投稿が完了しました！");
+        }
+
+        function handleLike(categoryKey, id) {
+            const item = appData[categoryKey].find(i => i.id === id);
+            if(item) {
+                item.likes += 1;
+                saveAndRender();
+            }
+        }
+
+        function handleAddComment(event, categoryKey, id) {
+            event.preventDefault();
+            const inputField = document.getElementById(`comment-input-${id}`);
+            const text = inputField.value.trim();
+            if(!text && !temporaryCommentImage) return;
+
+            const item = appData[categoryKey].find(i => i.id === id);
+            if(item) {
+                item.comments.push({
+                    user: "浜田市民",
+                    userType: "地元住民",
+                    text: text,
+                    photo: temporaryCommentImage || ""
+                });
+                temporaryCommentImage = "";
+                saveAndRender();
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('hamada_app_data_v2', JSON.stringify(appData));
+            renderActiveTab();
+        }
+
+        function renderSpots() {
+            const query = document.getElementById('search-input-spots').value.toLowerCase();
+            const container = document.getElementById('spots-container');
+            const filtered = appData.spots.filter(s => {
+                const matchCat = currentSpotCategory === 'すべて' || s.category === currentSpotCategory;
+                const matchQuery = s.name.toLowerCase().includes(query) || s.desc.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+            filtered.sort((a,b) => b.likes - a.likes);
+
+            container.innerHTML = filtered.length === 0 ? `<div class="text-center py-8 text-xs text-gray-400">スポットが見つかりませんでした</div>` :
+            filtered.map(spot => generateCardHTML('spots', spot)).join('');
+        }
+
+        function renderDaily() {
+            const container = document.getElementById('daily-container');
+            const sorted = [...appData.daily].sort((a,b) => b.likes - a.likes);
+            container.innerHTML = sorted.length === 0 ? `<div class="text-center py-8 text-xs text-gray-400">日常投稿がまだありません</div>` :
+            sorted.map(item => generateCardHTML('daily', item)).join('');
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('events-container');
+            const sorted = [...appData.events].sort((a,b) => b.likes - a.likes);
+            container.innerHTML = sorted.length === 0 ? `<div class="text-center py-8 text-xs text-gray-400">イベント情報がまだありません</div>` :
+            sorted.map(item => generateCardHTML('events', item)).join('');
+        }
+
+        function renderNotices() {
+            const container = document.getElementById('notices-container');
+            const sorted = [...appData.notices].sort((a,b) => b.likes - a.likes);
+            container.innerHTML = sorted.map(item => generateCardHTML('notices', item)).join('');
+        }
+
+        function generateCardHTML(categoryKey, item) {
+            const userBadge = item.userType === '地元住民' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30';
+            const stars = item.rating ? '⭐'.repeat(item.rating) : '';
+            const busynessText = item.busyness ? '🎉'.repeat(Math.min(item.busyness, 5)) : '🎉🎉🎉';
+            const petBadge = item.pet === '可' ? '🐾 ペット同伴OK' : '🚫 ペット不可';
+            const petClass = item.pet === '可' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40' : 'bg-gray-100 text-gray-500 dark:bg-gray-700';
+
+            const mapBtn = categoryKey === 'spots' ? `<a href="https://www.google.com/maps/search/?api=1&query=島根県浜田市+${encodeURIComponent(item.name)}" target="_blank" class="text-[11px] font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/30 px-2.5 py-1 rounded-full">🗺️ マップ</a>` : '';
+
+            const commentsHtml = item.comments.map(c => `
+                <div class="text-xs bg-gray-50 dark:bg-gray-700/50 p-2 rounded mb-1 space-y-1">
+                    <div><span class="font-bold text-brand-500">${c.user}</span> <span class="text-[9px] text-gray-400">(${c.userType})</span>: ${c.text}</div>
+                    ${c.photo ? `<img src="${c.photo}" class="w-20 h-20 object-cover rounded mt-1 shadow-sm">` : ''}
+                </div>
+            `).join('');
+
+            return `
+                <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden animate-fade-in">
+                    <img src="${item.image}" class="w-full h-36 object-cover">
+                    <div class="p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">${item.category}</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${userBadge}">${item.userType === '地元住民' ? '🏠' : '🎒'} ${item.generation}・${item.userType}</span>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-bold text-sm">${item.name}</h3>
+                            <span class="text-xs text-amber-500">${stars}</span>
+                        </div>
+                        <p class="text-xs text-gray-600 dark:text-gray-300">${item.desc}</p>
+                        
+                        <!-- Busyness & Pet status tags -->
+                        <div class="flex items-center gap-2 text-[10px]">
+                            <span class="bg-amber-50 text-amber-700 dark:bg-amber-950/40 px-2 py-0.5 rounded font-medium" title="にぎやか度">にぎやか度: ${busynessText}</span>
+                            <span class="px-2 py-0.5 rounded font-medium ${petClass}">${petBadge}</span>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-gray-700">
+                            <button onclick="handleLike('${categoryKey}', ${item.id})" class="flex items-center gap-1 text-xs font-semibold text-rose-500 bg-rose-50 dark:bg-rose-900/30 px-3 py-1 rounded-full">
+                                ❤️ <span>${item.likes}</span> いいね
+                            </button>
+                            ${mapBtn}
+                        </div>
+
+                        <!-- Comments Section with Photo Upload -->
+                        <div class="mt-2 pt-2 border-t border-dashed border-gray-100 dark:border-gray-700 space-y-1">
+                            <div class="text-[11px] font-bold text-gray-500">💬 コメント (${item.comments.length})</div>
+                            <div class="max-h-24 overflow-y-auto space-y-1">${commentsHtml || '<div class="text-[10px] text-gray-400 italic">まだコメントはありません</div>'}</div>
+                            
+                            <form onsubmit="handleAddComment(event, '${categoryKey}', ${item.id})" class="space-y-1 pt-1">
+                                <div class="flex gap-1">
+                                    <input type="text" id="comment-input-${item.id}" placeholder="コメントを入力..." class="flex-1 text-[11px] px-2 py-1 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+                                    <button type="submit" class="bg-brand-500 text-white text-[11px] px-2.5 py-1 rounded">送信</button>
+                                </div>
+                                <div class="flex items-center justify-between text-[10px] text-gray-400 pt-0.5">
+                                    <label class="cursor-pointer text-brand-600 hover:underline flex items-center gap-1">
+                                        📷 写真を添える <input type="file" accept="image/*" onchange="previewCommentImage(event, ${item.id})" class="hidden">
+                                    </label>
+                                    <img id="comment-img-preview-${item.id}" class="w-6 h-6 object-cover rounded hidden">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        renderActiveTab();
+    </script>
+</body>
+</html>
